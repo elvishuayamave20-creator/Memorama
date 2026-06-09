@@ -1,0 +1,324 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memorama Costeño</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI,sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0077b6,#00b4d8,#2a9d8f);
+min-height:100vh;
+padding:20px;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:25px;
+max-width:1000px;
+width:100%;
+text-align:center;
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+}
+
+h1{
+color:#0077b6;
+margin-bottom:15px;
+}
+
+p{
+margin-bottom:20px;
+}
+
+.info{
+display:flex;
+justify-content:center;
+gap:30px;
+margin-bottom:20px;
+font-weight:bold;
+}
+
+.tablero{
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:12px;
+}
+
+.carta{
+height:110px;
+background:#0096c7;
+color:white;
+border-radius:15px;
+display:flex;
+justify-content:center;
+align-items:center;
+cursor:pointer;
+font-weight:bold;
+font-size:18px;
+transition:.3s;
+padding:10px;
+text-align:center;
+}
+
+.carta.volteada{
+background:#caf0f8;
+color:#023e8a;
+}
+
+.carta.encontrada{
+background:#90ee90;
+color:#003300;
+cursor:default;
+}
+
+#mensaje{
+margin-top:25px;
+font-size:24px;
+font-weight:bold;
+color:#0077b6;
+}
+
+button{
+margin-top:20px;
+padding:12px 25px;
+border:none;
+background:#ffb703;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+}
+
+@media(max-width:700px){
+
+.tablero{
+grid-template-columns:repeat(2,1fr);
+}
+
+.carta{
+height:90px;
+font-size:15px;
+}
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🎮 Memorama Costeño</h1>
+
+<p>Encuentra las parejas correctas.</p>
+
+<div class="info">
+<div>Movimientos: <span id="movimientos">0</span></div>
+<div>Parejas: <span id="parejas">0</span>/5</div>
+</div>
+
+<div class="tablero" id="tablero"></div>
+
+<div id="mensaje"></div>
+
+<button onclick="reiniciar()">
+🔄 Reiniciar Juego
+</button>
+
+</div>
+
+<script>
+
+const datos=[
+
+"Bacán","Excelente",
+
+"Pana","Amigo",
+
+"Chiro","Sin dinero",
+
+"Jato","Casa",
+
+"Pelado","Joven o amigo"
+
+];
+
+const parejas={
+
+"Bacán":"Excelente",
+"Excelente":"Bacán",
+
+"Pana":"Amigo",
+"Amigo":"Pana",
+
+"Chiro":"Sin dinero",
+"Sin dinero":"Chiro",
+
+"Jato":"Casa",
+"Casa":"Jato",
+
+"Pelado":"Joven o amigo",
+"Joven o amigo":"Pelado"
+
+};
+
+let primera=null;
+let segunda=null;
+let bloqueado=false;
+let movimientos=0;
+let encontradas=0;
+
+const tablero=
+document.getElementById("tablero");
+
+function mezclar(array){
+
+return array.sort(()=>
+Math.random()-0.5);
+
+}
+
+function crearTablero(){
+
+tablero.innerHTML="";
+
+let mezcladas=
+mezclar([...datos]);
+
+mezcladas.forEach(texto=>{
+
+let carta=
+document.createElement("div");
+
+carta.className="carta";
+
+carta.dataset.valor=texto;
+
+carta.innerHTML="❓";
+
+carta.onclick=()=>voltear(carta);
+
+tablero.appendChild(carta);
+
+});
+
+}
+
+function voltear(carta){
+
+if(
+bloqueado ||
+carta.classList.contains("volteada") ||
+carta.classList.contains("encontrada")
+){
+return;
+}
+
+carta.classList.add("volteada");
+
+carta.innerHTML=
+carta.dataset.valor;
+
+if(!primera){
+
+primera=carta;
+
+return;
+
+}
+
+segunda=carta;
+
+movimientos++;
+
+document.getElementById("movimientos")
+.innerHTML=movimientos;
+
+bloqueado=true;
+
+if(
+parejas[primera.dataset.valor]
+===segunda.dataset.valor
+){
+
+primera.classList.add("encontrada");
+segunda.classList.add("encontrada");
+
+encontradas++;
+
+document.getElementById("parejas")
+.innerHTML=encontradas;
+
+primera=null;
+segunda=null;
+bloqueado=false;
+
+if(encontradas===5){
+
+document.getElementById("mensaje")
+.innerHTML=
+"🎉 ¡Felicidades! Completaste el memorama.";
+
+}
+
+}else{
+
+setTimeout(()=>{
+
+primera.classList.remove("volteada");
+segunda.classList.remove("volteada");
+
+primera.innerHTML="❓";
+segunda.innerHTML="❓";
+
+primera=null;
+segunda=null;
+
+bloqueado=false;
+
+},1000);
+
+}
+
+}
+
+function reiniciar(){
+
+movimientos=0;
+encontradas=0;
+
+document.getElementById("movimientos")
+.innerHTML="0";
+
+document.getElementById("parejas")
+.innerHTML="0";
+
+document.getElementById("mensaje")
+.innerHTML="";
+
+primera=null;
+segunda=null;
+
+crearTablero();
+
+}
+
+crearTablero();
+
+</script>
+
+</body>
+</html>
+```
